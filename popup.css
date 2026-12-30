@@ -55,13 +55,87 @@ h1 {
   font-size: 13px;
 }
 
+.records {
+  position: relative;
+  margin-bottom: 9px;
+  padding: 13px 15px 12px;
+  background: var(--xfg-card);
+  border: 1px solid rgba(30, 107, 125, 0.18);
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.records h2 {
+  margin: 0 0 7px;
+  color: var(--xfg-teal);
+  font-size: 12px;
+}
+
+.records dl, .records dd {
+  margin: 0;
+}
+
+.records dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.records dd {
+  font-size: 11px;
+}
+
+.records strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+#turnbacks {
+  background: linear-gradient(transparent 65%, var(--xfg-yellow) 65% 92%, transparent 92%);
+}
+
+.records summary {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  color: var(--xfg-teal);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.records table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  border-top: 1px solid var(--xfg-border);
+  font-size: 11px;
+  line-height: 1.65;
+  text-align: right;
+}
+
+.records th {
+  padding-top: 6px;
+  color: var(--xfg-teal);
+}
+
+.records tr > :first-child {
+  text-align: left;
+}
+
+.records tbody tr:nth-child(odd) {
+  background: var(--xfg-muted);
+}
+
 .setting-row {
   display: flex;
   min-height: 54px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border-top: 1px solid rgba(30, 107, 125, 0.18);
 }
 
 .toggle-control {
@@ -152,7 +226,7 @@ select:focus {
 .primary-button {
   width: 100%;
   height: 40px;
-  margin-top: 17px;
+  margin-top: 6px;
   border: 0;
   border-radius: 11px;
   background: var(--xfg-yellow);

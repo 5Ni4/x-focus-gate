@@ -47,11 +47,38 @@
 }
 
 .x-focus-gate-card h1 {
-  margin: 0 0 38px;
+  margin: 0 0 12px;
   color: var(--xfg-ink);
   font-size: clamp(25px, 6vw, 34px);
   font-weight: 800;
   letter-spacing: -0.04em;
+}
+
+.x-focus-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 18px;
+  margin: 0 auto 25px;
+  color: #345d66;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.x-focus-today span {
+  white-space: nowrap;
+}
+
+.x-focus-today b {
+  color: var(--xfg-ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.x-focus-turnbacks {
+  background: linear-gradient(transparent 65%, var(--xfg-yellow) 65% 92%, transparent 92%);
 }
 
 .x-focus-gate-description {

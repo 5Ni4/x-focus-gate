@@ -54,6 +54,7 @@
   let documentObserver = null;
   let gateObserver = null;
   let repairTimer = 0;
+  let today;
 
   void start();
 
@@ -66,9 +67,21 @@
 
     settings = await loadSettings();
     settingsReady = true;
+    XFocusStats.watch(([record]) => {
+      today = record;
+      renderCounts();
+    });
+
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted || !settings.enabled || !settings.gateOnOpen || !isProtectedXPage()) return;
+      removeGate();
+      showGate("open");
+    });
 
     if (settings.enabled && settings.gateOnOpen && isProtectedXPage()) {
       showGate("open");
+    } else if (!isProtectedXPage()) {
+      sendVisit("cancel");
     }
 
     window.setInterval(checkRoute, ROUTE_CHECK_MS);
@@ -117,7 +130,9 @@
     previousUrl = currentUrl;
 
     if (!onProtectedXPage) {
+      if (wasProtectedXPage) sendVisit("cancel");
       wasProtectedXPage = false;
+      lastSolvedAt = 0;
       removeGate();
       return;
     }
@@ -148,6 +163,16 @@
     return isXHost && !isAuthPage;
   }
 
+  function sendVisit(visit) {
+    if (chrome.runtime?.id) void chrome.runtime.sendMessage({ visit });
+  }
+
+  function renderCounts() {
+    if (!today || !overlay?.root) return;
+    overlay.root.querySelector(".x-focus-attempts").textContent = today.attempts ?? 0;
+    overlay.root.querySelector(".x-focus-turnbacks").textContent = today.turnbacks ?? 0;
+  }
+
   function showGate(reason, force = false) {
     if (overlay) {
       ensureGate();
@@ -164,6 +189,7 @@
 
     const shadowRoot = host.attachShadow({ mode: "closed" });
     overlay = {
+      reason,
       host,
       shadowRoot,
       root: null,
@@ -178,6 +204,7 @@
     document.documentElement.appendChild(host);
     mountGateContents();
     observeGate();
+    if (reason === "open") sendVisit("open");
   }
 
   function mountGateContents() {
@@ -206,6 +233,10 @@
     root.innerHTML = `
       <div class="x-focus-gate-card">
         <h1 id="x-focus-gate-title">解け！</h1>
+        <div class="x-focus-today" aria-live="polite">
+          <span>今日、Xを開こうとした <b class="x-focus-attempts">–</b> 回</span>
+          <span>解かずに引き返した <b class="x-focus-turnbacks">–</b> 回</span>
+        </div>
         <div class="x-focus-gate-problem" aria-live="polite"></div>
         <form class="x-focus-gate-form">
           <label class="x-focus-gate-label visually-hidden" for="x-focus-gate-answer">答え</label>
@@ -241,6 +272,7 @@
     overlay.input = input;
     overlay.submit = submit;
     overlay.status = status;
+    renderCounts();
 
     problemElement.textContent = currentProblem.display;
     input.focus();
@@ -262,6 +294,7 @@
       }
 
       submit.disabled = true;
+      if (overlay.reason === "open") sendVisit("solved");
       status.textContent = "正解。";
       lastSolvedAt = Date.now();
       window.setTimeout(removeGate, 180);

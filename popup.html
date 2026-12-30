@@ -17,6 +17,21 @@
       </div>
       <p class="intro">TLをのぞく前に1問出題。</p>
 
+      <section class="records" aria-label="今日の記録">
+        <h2>今日の記録</h2>
+        <dl aria-live="polite">
+          <div><dt>Xを開こうとした</dt><dd><strong id="attempts">–</strong> 回</dd></div>
+          <div><dt>解かずに引き返した</dt><dd><strong id="turnbacks">–</strong> 回</dd></div>
+        </dl>
+        <details>
+          <summary>直近7日間</summary>
+          <table>
+            <thead><tr><th>日付</th><th>開こうとした</th><th>引き返した</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table>
+        </details>
+      </section>
+
       <label class="setting-row" for="intervalMinutes">
         <span>
           <span class="setting-title">出題の間隔</span>
@@ -39,6 +54,7 @@
         が作りました
       </p>
     </main>
+    <script src="stats.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

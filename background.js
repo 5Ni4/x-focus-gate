@@ -1,3 +1,5 @@
+importScripts("stats.js", "visits.js");
+
 (() => {
   "use strict";
 
@@ -48,7 +50,7 @@
         .map((tab) => tab.id)
         .filter((tabId) => Number.isInteger(tabId));
 
-      if (tabIds.length > 0) await chrome.tabs.remove(tabIds);
+      if (tabIds.length > 0) await XFocusVisits.closeAutomatically(tabIds);
     } catch (_error) {
       // The window may have closed between the focus event and the query.
     }
