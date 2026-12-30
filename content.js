@@ -170,7 +170,9 @@
   function renderCounts() {
     if (!today || !overlay?.root) return;
     overlay.root.querySelector(".x-focus-attempts").textContent = today.attempts ?? 0;
+    overlay.root.querySelector(".x-focus-opened").textContent = XFocusStats.opened(today);
     overlay.root.querySelector(".x-focus-turnbacks").textContent = today.turnbacks ?? 0;
+    overlay.root.querySelector(".x-focus-rate").textContent = XFocusStats.rate(today);
   }
 
   function showGate(reason, force = false) {
@@ -234,8 +236,10 @@
       <div class="x-focus-gate-card">
         <h1 id="x-focus-gate-title">解け！</h1>
         <div class="x-focus-today" aria-live="polite">
-          <span>今日、Xを開こうとした <b class="x-focus-attempts">–</b> 回</span>
-          <span>解かずに引き返した <b class="x-focus-turnbacks">–</b> 回</span>
+          <span>今日、Xを開こうとした</span><span><b class="x-focus-attempts">–</b> 回</span>
+          <span>Xを開いた</span><span><b class="x-focus-opened">–</b> 回</span>
+          <span>解かずに引き返した</span><span><b class="x-focus-turnbacks">–</b> 回</span>
+          <span title="解かずに引き返した回数 ÷ Xを開こうとした回数">引き返し率</span><span><b class="x-focus-rate">–</b></span>
         </div>
         <div class="x-focus-gate-problem" aria-live="polite"></div>
         <form class="x-focus-gate-form">

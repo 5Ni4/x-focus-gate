@@ -34,6 +34,7 @@ function browser() {
       vm.runInContext(readFileSync(path.join(__dirname, "..", name), "utf8"), context);
     }
     events.automatic = vm.runInContext("XFocusVisits.closeAutomatically", context);
+    events.stats = vm.runInContext("XFocusStats", context);
   }
   restartWorker();
   return {
@@ -55,8 +56,8 @@ test("an unsolved visit survives worker suspension and midnight, then expires af
   b.events.remove(1, {});
   await b.send(2, "open");
   assert.deepEqual(b.local.dailyStats, {
-    "2026-12-31": { attempts: 1, turnbacks: 1 },
-    "2027-01-01": { attempts: 1, turnbacks: 0 }
+    "2026-12-31": { attempts: 1, opened: 0, turnbacks: 1 },
+    "2027-01-01": { attempts: 1, opened: 0, turnbacks: 0 }
   });
   b.advance(6);
   await b.send(3, "open");
@@ -73,7 +74,9 @@ test("simultaneous tabs, reloads, leaving X and closing the same tab", async () 
   b.events.remove(4, { isWindowClosing: true });
   for (const id of [1, 2, 5]) b.events.remove(id, {});
   await b.flush();
-  assert.deepEqual(b.local.dailyStats, { "2026-12-31": { attempts: 5, turnbacks: 2 } });
+  const totals = b.local.dailyStats["2026-12-31"];
+  assert.deepEqual(totals, { attempts: 5, opened: 1, turnbacks: 2 });
+  assert.equal(b.events.stats.rate(totals), "40%");
   assert.deepEqual(b.session.visits, {});
 });
 
@@ -86,6 +89,42 @@ test("going to login or turning off the gate cancels the pending decision", asyn
   b.events.settings({ enabled: { newValue: false } }, "local");
   b.events.remove(2, {});
   await b.flush();
-  assert.deepEqual(b.local.dailyStats, { "2026-12-31": { attempts: 2, turnbacks: 0 } });
+  assert.deepEqual(b.local.dailyStats, { "2026-12-31": { attempts: 2, opened: 0, turnbacks: 0 } });
   assert.deepEqual(b.session, {});
+});
+
+test("only the first correct answer counts, attributed to the day of the attempt", async () => {
+  const b = browser();
+  await b.send(1, "open");
+  b.advance(1);
+  await Promise.all([b.send(1, "solved"), b.send(1, "solved")]);
+  b.restartWorker();
+  await b.send(1, "open");
+  await b.send(1, "solved");
+  b.events.remove(1, {});
+  await b.flush();
+  assert.deepEqual(b.local.dailyStats, { "2026-12-31": { attempts: 1, opened: 1, turnbacks: 0 } });
+});
+
+test("a v1.12 day retains both totals without inferring opens from incomplete visits", async () => {
+  const b = browser();
+  const old = { attempts: 3, turnbacks: 1 };
+  b.local.dailyStats = { "2026-12-31": old };
+  assert.equal(b.events.stats.opened(old), "–");
+  assert.equal(b.events.stats.rate(old), "33%");
+  await b.send(1, "open");
+  await b.send(1, "solved");
+  assert.deepEqual(b.local.dailyStats["2026-12-31"], {
+    attempts: 4, opened: 1, openedSinceUpdate: true, turnbacks: 1
+  });
+});
+
+test("the rate uses all attempts and distinguishes no data from zero percent", () => {
+  const { rate } = browser().events.stats;
+  assert.equal(rate({}), "–");
+  assert.equal(rate({ attempts: 0, turnbacks: 0 }), "–");
+  assert.equal(rate({ attempts: 3, turnbacks: 0 }), "0%");
+  assert.equal(rate({ attempts: 20, opened: 8, turnbacks: 12 }), "60%");
+  assert.equal(rate({ attempts: 3, turnbacks: 2 }), "67%");
+  assert.equal(rate({ attempts: 1, turnbacks: 1 }), "100%");
 });

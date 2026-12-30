@@ -21,12 +21,17 @@
         <h2>今日の記録</h2>
         <dl aria-live="polite">
           <div><dt>Xを開こうとした</dt><dd><strong id="attempts">–</strong> 回</dd></div>
+          <div><dt>Xを開いた<small id="partial" hidden>（更新後）</small></dt><dd><strong id="opened">–</strong> 回</dd></div>
           <div><dt>解かずに引き返した</dt><dd><strong id="turnbacks">–</strong> 回</dd></div>
+          <div class="rate-row" title="解かずに引き返した回数 ÷ Xを開こうとした回数">
+            <dt>引き返し率</dt>
+            <dd><span class="meter" aria-hidden="true"><span id="fill"></span></span><strong id="rate">–</strong></dd>
+          </div>
         </dl>
         <details>
           <summary>直近7日間</summary>
           <table>
-            <thead><tr><th>日付</th><th>開こうとした</th><th>引き返した</th></tr></thead>
+            <thead><tr><th>日付</th><th>開こうとした</th><th>開いた</th><th>引き返した</th><th>引き返し率</th></tr></thead>
             <tbody id="history"></tbody>
           </table>
         </details>

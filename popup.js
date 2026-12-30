@@ -14,24 +14,40 @@
   const status = document.querySelector("#status");
 
   XFocusStats.watch((days) => {
-    document.querySelector("#attempts").textContent = days[0].attempts ?? 0;
-    document.querySelector("#turnbacks").textContent = days[0].turnbacks ?? 0;
+    const today = days[0];
+    document.querySelector("#attempts").textContent = today.attempts ?? 0;
+    document.querySelector("#opened").textContent = XFocusStats.opened(today);
+    document.querySelector("#partial").hidden = !today.openedSinceUpdate;
+    document.querySelector("#turnbacks").textContent = today.turnbacks ?? 0;
+    document.querySelector("#rate").textContent = XFocusStats.rate(today);
+    document.querySelector("#fill").style.width = today.attempts ? XFocusStats.rate(today) : "0%";
     document.querySelector("#history").replaceChildren(...days.map((record, index) => {
       const row = document.createElement("tr");
       const date = record.day.slice(5).replace("-", "/");
-      const format = value => value == null && index > 0 ? "–" : (value ?? 0) + "回";
-      for (const value of [date, format(record.attempts), format(record.turnbacks)]) {
+      const format = value => value == null || value === "–" ? "–" : value + "回";
+      const empty = index === 0 ? 0 : null;
+      const opened = record.attempts == null ? empty : XFocusStats.opened(record);
+      const counts = [format(record.attempts ?? empty), format(opened), format(record.turnbacks ?? empty), XFocusStats.rate(record)];
+      for (const value of [date, ...counts]) {
         row.insertCell().textContent = value;
       }
+      if (record.openedSinceUpdate) row.cells[2].title = "v1.13への更新後に開いた回数";
       return row;
     }));
   });
 
   void init();
 
+  function updateIntro() {
+    document.querySelector(".intro").textContent = enabled.checked
+      ? "TLをのぞく前に1問出題。"
+      : "出題と記録はオフです。";
+  }
+
   async function init() {
     const settings = await chrome.storage.local.get(DEFAULT_SETTINGS);
     enabled.checked = settings.enabled !== false;
+    updateIntro();
     const storedInterval = Number(settings.intervalMinutes);
     const selectedInterval = VALID_INTERVALS.has(storedInterval)
       ? storedInterval
@@ -44,6 +60,7 @@
 
     enabled.addEventListener("change", async () => {
       await save({ enabled: enabled.checked });
+      updateIntro();
       showStatus(enabled.checked ? "チェックを有効にしました" : "チェックを無効にしました");
     });
 

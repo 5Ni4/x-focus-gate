@@ -13,6 +13,15 @@ const XFocusStats = (() => {
     return Array.from({ length: 7 }, (_, i) => dayKey(-i));
   }
 
+  function rate({ attempts, turnbacks }) {
+    return attempts > 0 ? Math.round(100 * turnbacks / attempts) + "%" : "–";
+  }
+
+  // Leave an unmeasured count blank on days recorded before v1.13.
+  function opened({ attempts, opened }) {
+    return opened ?? (attempts ? "–" : 0);
+  }
+
   function watch(render) {
     let timer;
     let stats = {};
@@ -43,5 +52,5 @@ const XFocusStats = (() => {
     void refresh();
   }
 
-  return { dayKey, week, watch };
+  return { dayKey, week, rate, opened, watch };
 })();

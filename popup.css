@@ -19,7 +19,7 @@
 }
 
 body {
-  width: 320px;
+  width: 352px;
   min-height: 0;
   margin: 0;
   background:
@@ -34,7 +34,7 @@ input {
 }
 
 .panel {
-  padding: 20px 22px 16px;
+  padding: 17px 20px 13px;
 }
 
 h1 {
@@ -50,7 +50,7 @@ h1 {
 }
 
 .intro {
-  margin: 3px 0 17px;
+  margin: 3px 0 12px;
   color: #456a70;
   font-size: 13px;
 }
@@ -81,7 +81,7 @@ h1 {
   align-items: center;
   font-size: 13px;
   font-weight: 650;
-  line-height: 1.45;
+  line-height: 1.38;
 }
 
 .records dd {
@@ -93,7 +93,34 @@ h1 {
   font-weight: 800;
 }
 
-#turnbacks {
+.rate-row {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(30, 107, 125, 0.18);
+}
+
+.rate-row dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meter {
+  width: 106px;
+  height: 7px;
+  background: #dceff0;
+  border-radius: 8px;
+}
+
+#fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--xfg-teal);
+  border-radius: inherit;
+}
+
+#rate {
   background: linear-gradient(transparent 65%, var(--xfg-yellow) 65% 92%, transparent 92%);
 }
 
@@ -113,7 +140,8 @@ h1 {
   border-collapse: collapse;
   border-top: 1px solid var(--xfg-border);
   font-size: 11px;
-  line-height: 1.65;
+  line-height: 1.45;
+  white-space: nowrap;
   text-align: right;
 }
 
@@ -132,7 +160,7 @@ h1 {
 
 .setting-row {
   display: flex;
-  min-height: 54px;
+  min-height: 45px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -244,14 +272,14 @@ select:focus {
 
 .status {
   min-height: 18px;
-  margin: 9px 0 0;
+  margin: 5px 0 0;
   color: #a52a2a;
   font-size: 11px;
   text-align: center;
 }
 
 .credit {
-  margin: 13px 0 0;
+  margin: 4px 0 0;
   color: #6a888c;
   font-size: 9px;
   line-height: 1.5;

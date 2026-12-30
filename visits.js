@@ -18,8 +18,13 @@ const XFocusVisits = (() => {
     for (const key of Object.keys(dailyStats)) {
       if (!days.includes(key)) delete dailyStats[key];
     }
-    dailyStats[day] ??= { attempts: 0, turnbacks: 0 };
-    dailyStats[day][field]++;
+    const totals = dailyStats[day] ??= { attempts: 0, opened: 0, turnbacks: 0 };
+    // Older versions did not distinguish a correct answer from an automatic close.
+    if (totals.opened == null) {
+      totals.opened = 0;
+      totals.openedSinceUpdate = true;
+    }
+    totals[field]++;
     await chrome.storage.local.set({ dailyStats });
   }
 
@@ -34,6 +39,8 @@ const XFocusVisits = (() => {
     } else {
       if (!visit) return;
       if (event === "solved") {
+        if (visit.solved) return;
+        await count(visit.day, "opened");
         visit.solved = true;
       } else {
         delete active[tabId];
