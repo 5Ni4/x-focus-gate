@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "解け！",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "TLをのぞく前に1問出題。",
   "permissions": ["storage"],
   "background": {
